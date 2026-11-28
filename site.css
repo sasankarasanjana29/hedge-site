@@ -678,13 +678,13 @@ h1, h2, h3 { text-wrap: balance; }
 .fold-front { background-position: 0 0; }
 /* Under the shut leaf the open half would peek past the closed body's edges: it fades in the last few degrees. */
 .fold-right { background-position: 100% 0; opacity: clamp(0, calc((180 - var(--a)) / 16), 1); }
-.fold-back { position: absolute; right: 0; top: 1.162%; width: 101.75%; height: 97.68%; transform: translateZ(calc(var(--t, 12px) * -1)) rotateY(180deg); background: url("assets/duo-closed.webp") 0 0 / 100% 100% no-repeat; }
+.fold-back { position: absolute; right: 0; top: 1.162%; width: 101.75%; height: 97.68%; transform: translateZ(calc(var(--t, 12px) * -1)) rotateY(180deg); background: url("assets/duo-closed.webp?v=3") 0 0 / 100% 100% no-repeat; }
 /* Light: the leaf darkens as it tips away and brightens as its back comes round; the right half falls
    into its shadow before it shuts. Each shade is masked by its own picture, so only the device darkens. */
 .fold-shade { position: absolute; inset: 0; pointer-events: none; opacity: 0; -webkit-mask: var(--shot) no-repeat; mask: var(--shot) no-repeat; -webkit-mask-size: 200% 100%; mask-size: 200% 100%; }
 .fold-front .fold-shade { background: linear-gradient(90deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, .15)); opacity: calc(var(--a) / 180 * 1.6); -webkit-mask-position: 0 0; mask-position: 0 0; }
 .fold-right .fold-shade { background: linear-gradient(90deg, rgba(0, 0, 0, .45), transparent 70%); opacity: calc((var(--a) - 90) / 90); -webkit-mask-position: 100% 0; mask-position: 100% 0; }
-.fold-back .fold-shade { background: linear-gradient(270deg, rgba(0, 0, 0, .6), rgba(0, 0, 0, .2)); opacity: calc((180 - var(--a)) / 90); -webkit-mask-image: url("assets/duo-closed.webp"); mask-image: url("assets/duo-closed.webp"); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.fold-back .fold-shade { background: linear-gradient(270deg, rgba(0, 0, 0, .6), rgba(0, 0, 0, .2)); opacity: calc((180 - var(--a)) / 90); -webkit-mask-image: url("assets/duo-closed.webp?v=3"); mask-image: url("assets/duo-closed.webp?v=3"); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 /* The plain picture is for no JavaScript (and screen readers keep its words); the fold replaces it. */
 .fold-alt { display: none; }
 html:not(.js) .fold { display: none; }

@@ -239,7 +239,8 @@ if (fold) {
     touched = true;
     if (b.getAttribute('aria-pressed') === 'true') return;
     buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    const src = `assets/duo-${b.dataset.shot}.webp`;
+    // ?v= so a browser never keeps an older picture under the same name
+    const src = `assets/duo-${b.dataset.shot}.webp?v=3`;
     fold.style.setProperty('--shot', `url(${src})`);
     alt.src = src;
     alt.alt = b.dataset.alt;
