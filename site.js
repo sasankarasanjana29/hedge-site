@@ -162,7 +162,8 @@ if (fold) {
   // Set once a visitor folds it themselves, so the opening hint never undoes what they did.
   let touched = false;
   const paint = () => {
-    dev.style.setProperty('--a', a.toFixed(2));
+    // On .fold, so the shadow underneath reads the angle too.
+    fold.style.setProperty('--a', a.toFixed(2));
     // Flat and open, it drops the 3D layer so the screen stays sharp.
     dev.classList.toggle('flat', a === 0);
     const shut = target > 90;

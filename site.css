@@ -657,9 +657,16 @@ h1, h2, h3 { text-wrap: balance; }
 .duo { margin-top: 140px; }
 .duo-lede { color: var(--soft); font-size: 19px; max-width: 660px; margin-top: 16px; }
 .duo-stage { margin-top: 40px; display: grid; place-items: center; padding: 64px 40px; border-radius: 36px; background: linear-gradient(150deg, #EFEAFF, #E4F0FF 70%); }
-.fold { width: min(780px, 100%); perspective: 2600px; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; outline-offset: 10px; border-radius: 30px; filter: drop-shadow(0 24px 28px rgba(29, 36, 51, .22)); }
+.fold { --a: 0; --zoom: 0; position: relative; width: min(780px, 100%); perspective: 2600px; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; outline-offset: 10px; border-radius: 30px; }
+/* The shadow is its own layer on the ground under the device, never a filter on .fold: Safari flattens any 3D
+   inside a filtered element and the fold would collapse into flat pictures on an iPhone. A soft blurred patch
+   under each half, moving and growing with the device; the folding half's patch fades as it lifts away. */
+.fold-shadows { position: absolute; inset: 0; transform: translateX(calc(var(--a) / 180 * -25%)) scale(calc(1 + var(--a) / 180 * var(--zoom))); pointer-events: none; }
+.fold-shadows i { position: absolute; top: 9%; bottom: -1%; background: rgba(29, 36, 51, .32); filter: blur(22px); border-radius: 14%; }
+.fold-shadows .s-l { left: 5%; right: 49%; opacity: clamp(0, calc(1 - var(--a) / 60), 1); }
+.fold-shadows .s-r { left: 49%; right: 5%; }
 .fold.dragging { cursor: grabbing; }
-.fold-dev { --a: 0; display: grid; grid-template-columns: 1fr 1fr; transform-style: preserve-3d; transform: translateX(calc(var(--a) / 180 * -25%)); }
+.fold-dev { display: grid; grid-template-columns: 1fr 1fr; transform-style: preserve-3d; transform: translateX(calc(var(--a) / 180 * -25%)) scale(calc(1 + var(--a) / 180 * var(--zoom))); }
 /* The leaf is a slab, not a card: the open screen on its face, the outer screen on its back one device
    thickness (--t, set by site.js from the leaf's width) behind it, and the metal side edge joining them.
    It turns on the hinge at the front face, so shut, the two screens meet inside and the back sits on top. */
@@ -689,6 +696,8 @@ h1, h2, h3 { text-wrap: balance; }
 .fold-alt { display: none; }
 html:not(.js) .fold { display: none; }
 html:not(.js) .fold-alt { display: block; width: min(780px, 100%); height: auto; filter: drop-shadow(0 24px 28px rgba(29, 36, 51, .22)); }
+/* The open device is wide and short, so on a phone it's small, and shut it would be half that. There it grows
+   as it shuts (--zoom), and the stage keeps room above and below for the bigger closed body. */
 .duo-hint { margin-top: 16px; text-align: center; color: var(--faint); font-size: 15px; }
 html:not(.js) .duo-hint { display: none; }
 .duo-pick { display: flex; justify-content: center; gap: 12px; margin-top: 22px; }
@@ -699,6 +708,8 @@ html:not(.js) .duo-hint { display: none; }
 .duo-notes b { color: var(--ink); }
 html:not(.js) .duo-pick { display: none; }
 @media (max-width: 760px) {
-  .duo-stage { padding: 36px 14px; border-radius: 30px; }
+  .duo-stage { padding: 18px 8px; border-radius: 30px; }
+  .fold { --zoom: .5; margin-block: 19%; }
+  .fold-shadows i { filter: blur(12px); }
   .duo-notes { grid-template-columns: 1fr; }
 }
