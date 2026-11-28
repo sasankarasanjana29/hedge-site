@@ -13,7 +13,7 @@ document.querySelectorAll('.hero .float').forEach((el, i) => el.style.setPropert
 const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (!still && 'IntersectionObserver' in window) {
   const groups = [...document.querySelectorAll('.bento, .small-grid')];
-  const items = [...document.querySelectorAll('.bento-wrap h2, .screens h2, .screens .tabs, .smalls h2, .faq, .end')];
+  const items = [...document.querySelectorAll('.bento-wrap h2, .screens h2, .screens .tabs, .duo h2, .duo-stage, .smalls h2, .faq, .end')];
   // Cards in a grid stagger a little, left to right.
   groups.forEach((g) => [...g.children].forEach((c, i) => { c.style.setProperty('--d', `${(i % 3) * 70}ms`); items.push(c); }));
   const seen = new IntersectionObserver((entries) => {
@@ -145,3 +145,16 @@ if (mark) {
     io.observe(mark);
   }
 }
+
+// iPhone Duo: Budget and Entries swap the open screen's shot.
+const duoShot = document.getElementById('duo-shot');
+const duoButtons = [...document.querySelectorAll('.duo-pick .tab')];
+duoButtons.forEach((b) => b.addEventListener('click', () => {
+  if (b.getAttribute('aria-pressed') === 'true') return;
+  duoButtons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  duoShot.src = `assets/duo-${b.dataset.shot}.webp`;
+  duoShot.alt = b.dataset.alt;
+  duoShot.classList.remove('swap');
+  void duoShot.offsetWidth;
+  duoShot.classList.add('swap');
+}));

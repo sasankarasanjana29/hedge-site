@@ -646,3 +646,35 @@ main, .footer { position: relative; z-index: 1; }
 
 /* headings never leave one word alone on the last line */
 h1, h2, h3 { text-wrap: balance; }
+
+/* ---------- iPhone Duo ---------- */
+/* Drawn in CSS, not a photo: a black body round each screen. The open one gets a faint crease on
+   its middle, where the fold is (Pouch's two panes split exactly there); the closed one its camera. */
+.duo { margin-top: 140px; }
+.duo-lede { color: var(--soft); font-size: 19px; max-width: 660px; margin-top: 16px; }
+.duo-stage { margin-top: 40px; display: flex; align-items: flex-end; justify-content: center; gap: 32px; padding: 56px 40px; border-radius: 36px; background: linear-gradient(150deg, #EFEAFF, #E4F0FF 70%); }
+.duo-dev { position: relative; margin: 0; background: #15161B; box-shadow: inset 0 0 0 2px #2B2D34, 0 26px 40px rgba(29, 36, 51, .24); }
+.duo-dev img { width: 100%; height: auto; }
+.duo-open { flex: 0 1 720px; padding: 14px; border-radius: 34px; }
+.duo-open img { border-radius: 22px; }
+.duo-open::after { content: ""; position: absolute; top: 14px; bottom: 14px; left: 50%; width: 22px; transform: translateX(-50%); background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .07) 46%, rgba(255, 255, 255, .1) 54%, transparent); pointer-events: none; }
+.duo-closed { flex: 0 0 210px; padding: 9px; border-radius: 30px; }
+.duo-closed img { border-radius: 22px; }
+.duo-closed::after { content: ""; position: absolute; left: 81%; top: 6.4%; width: 7.4%; aspect-ratio: 1; border-radius: 50%; background: #0B0B0E; }
+.duo-pick { display: flex; justify-content: center; gap: 12px; margin-top: 26px; }
+.duo-pick .tab { padding: 0 22px; }
+.duo-pick .tab[aria-pressed="true"] { background: var(--tint); color: var(--lip); box-shadow: 0 0 0 2px var(--brand), 0 4px 0 2px var(--brand); }
+.js .duo-open img.swap { animation: panel-in .32s cubic-bezier(.23, 1, .32, 1); }
+.duo-notes { list-style: none; padding: 0; margin: 30px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.duo-notes li { background: var(--card); border-radius: 22px; padding: 18px 20px; color: var(--soft); }
+.duo-notes b { color: var(--ink); }
+html:not(.js) .duo-pick { display: none; }
+@media (max-width: 760px) {
+  .duo-stage { flex-direction: column-reverse; align-items: center; gap: 22px; padding: 28px 16px; border-radius: 30px; }
+  .duo-open { flex: none; width: 100%; padding: 8px; border-radius: 22px; }
+  .duo-open img { border-radius: 15px; }
+  .duo-open::after { top: 8px; bottom: 8px; }
+  .duo-closed { flex: none; width: 46%; max-width: 190px; padding: 7px; border-radius: 24px; }
+  .duo-closed img { border-radius: 17px; }
+  .duo-notes { grid-template-columns: 1fr; }
+}
