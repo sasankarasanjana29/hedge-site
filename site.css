@@ -648,40 +648,36 @@ main, .footer { position: relative; z-index: 1; }
 h1, h2, h3 { text-wrap: balance; }
 
 /* ---------- iPhone Duo ---------- */
-/* One device that folds like the simulator's: the right half stays put, the left half is a leaf
-   hinged on the middle. Its front is the open screen's left half, its back the closed outer screen,
-   so at 180 degrees the leaf lies on the right half and you see the outer display. site.js sets the
-   angle (--a) from a spring, a drag or a tap; the device slides a quarter left as it closes so it
-   stays centred. Drawn in CSS: a black body, rounded on the outside, flat where the halves meet. */
+/* Apple's own iPhone Duo frame (Night Sky, Apple Design Resources) with the simulator's screens baked
+   into it: duo-open-*.webp (open, 1600x1162) and duo-closed.webp (outer screen, 814x1135, same scale).
+   Only finished mock-ups ship, never the empty frame (the licence allows mock-ups, not extracting it).
+   The right half stays put; the left half is a leaf hinged on the middle. Its front is the open
+   mock-up's left half, its back the closed mock-up, right-aligned on the hinge so the closed body's
+   spine sits on it. site.js sets the angle (--a); the device slides a quarter left as it shuts. */
 .duo { margin-top: 140px; }
 .duo-lede { color: var(--soft); font-size: 19px; max-width: 660px; margin-top: 16px; }
 .duo-stage { margin-top: 40px; display: grid; place-items: center; padding: 64px 40px; border-radius: 36px; background: linear-gradient(150deg, #EFEAFF, #E4F0FF 70%); }
-.fold { width: min(760px, 100%); perspective: 2600px; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; outline-offset: 10px; border-radius: 30px; }
+.fold { width: min(780px, 100%); perspective: 2600px; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; outline-offset: 10px; border-radius: 30px; filter: drop-shadow(0 24px 28px rgba(29, 36, 51, .22)); }
 .fold.dragging { cursor: grabbing; }
 .fold-dev { --a: 0; display: grid; grid-template-columns: 1fr 1fr; transform-style: preserve-3d; transform: translateX(calc(var(--a) / 180 * -25%)); }
 .fold-leaf { position: relative; transform-style: preserve-3d; transform-origin: 100% 50%; transform: rotateY(calc(var(--a) * 1deg)) translateZ(-1px); }
-.fold-face, .fold-right { position: relative; background: #15161B; }
-.fold-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.fold-front { padding: 14px 0 14px 14px; border-radius: 32px 0 0 32px; box-shadow: inset 2px 0 0 #2B2D34, inset 0 2px 0 #2B2D34, inset 0 -2px 0 #2B2D34; }
-.fold-right { padding: 14px 14px 14px 0; border-radius: calc(var(--a) / 180 * 32px) 32px 32px calc(var(--a) / 180 * 32px); box-shadow: inset -2px 0 0 #2B2D34, inset 0 2px 0 #2B2D34, inset 0 -2px 0 #2B2D34, 18px 26px 40px rgba(29, 36, 51, .2); }
-.fold-screen { aspect-ratio: 800 / 1126; background: var(--shot) no-repeat; background-size: 200% 100%; }
-.fold-front .fold-screen { background-position: 0 0; border-radius: 20px 0 0 20px; }
-.fold-right .fold-screen { background-position: 100% 0; border-radius: calc(var(--a) / 180 * 20px) 20px 20px calc(var(--a) / 180 * 20px); }
 .fold-dev.flat, .fold-dev.flat .fold-leaf { transform: none; }
-.fold-back { position: absolute; inset: 0; transform: rotateY(180deg); padding: 10px; border-radius: 32px; box-shadow: inset 0 0 0 2px #2B2D34, 0 26px 40px rgba(29, 36, 51, .24); }
-.fold-back img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; border-radius: 23px; pointer-events: none; }
-.fold-back::after { content: ""; position: absolute; left: 81.5%; top: 5.6%; width: 7.6%; aspect-ratio: 1; border-radius: 50%; background: #0B0B0E; }
-/* Light: the leaf darkens as it tips away and brightens as its back comes round; the right half
-   falls into the leaf's shadow just before it shuts. */
-.fold-shade { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; }
-.fold-front .fold-shade { background: linear-gradient(90deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, .15)); opacity: calc(var(--a) / 180 * 1.6); }
-.fold-back .fold-shade { background: linear-gradient(270deg, rgba(0, 0, 0, .6), rgba(0, 0, 0, .2)); opacity: calc((180 - var(--a)) / 90); }
-.fold-right .fold-shade { background: linear-gradient(90deg, rgba(0, 0, 0, .45), transparent 70%); opacity: calc((var(--a) - 90) / 90); }
-.fold-right::before { content: ""; position: absolute; z-index: 1; top: 14px; bottom: 14px; left: -11px; width: 22px; background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .07) 46%, rgba(255, 255, 255, .1) 54%, transparent); pointer-events: none; opacity: calc(1 - var(--a) / 30); }
+.fold-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.fold-front, .fold-right { position: relative; aspect-ratio: 800 / 1162; background: var(--shot) no-repeat; background-size: 200% 100%; }
+.fold-front { background-position: 0 0; }
+/* Under the shut leaf the open half would peek past the closed body's edges: it fades in the last few degrees. */
+.fold-right { background-position: 100% 0; opacity: clamp(0, calc((180 - var(--a)) / 16), 1); }
+.fold-back { position: absolute; right: 0; top: 1.162%; width: 101.75%; height: 97.68%; transform: rotateY(180deg); background: url("assets/duo-closed.webp") 0 0 / 100% 100% no-repeat; }
+/* Light: the leaf darkens as it tips away and brightens as its back comes round; the right half falls
+   into its shadow before it shuts. Each shade is masked by its own picture, so only the device darkens. */
+.fold-shade { position: absolute; inset: 0; pointer-events: none; opacity: 0; -webkit-mask: var(--shot) no-repeat; mask: var(--shot) no-repeat; -webkit-mask-size: 200% 100%; mask-size: 200% 100%; }
+.fold-front .fold-shade { background: linear-gradient(90deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, .15)); opacity: calc(var(--a) / 180 * 1.6); -webkit-mask-position: 0 0; mask-position: 0 0; }
+.fold-right .fold-shade { background: linear-gradient(90deg, rgba(0, 0, 0, .45), transparent 70%); opacity: calc((var(--a) - 90) / 90); -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+.fold-back .fold-shade { background: linear-gradient(270deg, rgba(0, 0, 0, .6), rgba(0, 0, 0, .2)); opacity: calc((180 - var(--a)) / 90); -webkit-mask-image: url("assets/duo-closed.webp"); mask-image: url("assets/duo-closed.webp"); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 /* The plain picture is for no JavaScript (and screen readers keep its words); the fold replaces it. */
 .fold-alt { display: none; }
 html:not(.js) .fold { display: none; }
-html:not(.js) .fold-alt { display: block; width: min(760px, 100%); height: auto; border-radius: 22px; }
+html:not(.js) .fold-alt { display: block; width: min(780px, 100%); height: auto; filter: drop-shadow(0 24px 28px rgba(29, 36, 51, .22)); }
 .duo-hint { margin-top: 16px; text-align: center; color: var(--faint); font-size: 15px; }
 html:not(.js) .duo-hint { display: none; }
 .duo-pick { display: flex; justify-content: center; gap: 12px; margin-top: 22px; }
@@ -693,12 +689,5 @@ html:not(.js) .duo-hint { display: none; }
 html:not(.js) .duo-pick { display: none; }
 @media (max-width: 760px) {
   .duo-stage { padding: 36px 14px; border-radius: 30px; }
-  .fold-front { padding: 8px 0 8px 8px; border-radius: 22px 0 0 22px; }
-  .fold-right { padding: 8px 8px 8px 0; border-radius: calc(var(--a) / 180 * 22px) 22px 22px calc(var(--a) / 180 * 22px); }
-  .fold-front .fold-screen { border-radius: 15px 0 0 15px; }
-  .fold-right .fold-screen { border-radius: calc(var(--a) / 180 * 15px) 15px 15px calc(var(--a) / 180 * 15px); }
-  .fold-right::before { top: 8px; bottom: 8px; }
-  .fold-back { padding: 6px; border-radius: 22px; }
-  .fold-back img { border-radius: 17px; }
   .duo-notes { grid-template-columns: 1fr; }
 }

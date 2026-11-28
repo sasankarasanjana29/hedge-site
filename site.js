@@ -154,6 +154,8 @@ if (fold) {
   const dev = fold.querySelector('.fold-dev');
   const alt = document.getElementById('duo-shot');
   let a = 0, v = 0, target = 0, raf = 0, last = 0;
+  // Set once a visitor folds it themselves, so the opening hint never undoes what they did.
+  let touched = false;
   const paint = () => {
     dev.style.setProperty('--a', a.toFixed(2));
     // Flat and open, it drops the 3D layer so the screen stays sharp.
@@ -163,11 +165,16 @@ if (fold) {
     fold.setAttribute('aria-label', shut ? 'iPhone Duo, folded shut. Tap to open it, or drag it' : 'iPhone Duo, open. Tap to fold it shut, or drag it');
   };
   const step = (t) => {
-    const dt = Math.min(0.032, (t - (last || t)) / 1000) || 0.016;
+    // Real time, whatever the frame rate: a slow phone skips frames but the fold still takes the same
+    // half second. Small fixed steps keep the spring steady.
+    let dt = Math.min(0.1, (t - (last || t)) / 1000) || 0.016;
     last = t;
     // stiffness 170, damping 22: about 0.84 of critical, so it lands with the faintest bounce
-    v += (170 * (target - a) - 22 * v) * dt;
-    a += v * dt;
+    for (; dt > 0; dt -= 1 / 240) {
+      const h = Math.min(dt, 1 / 240);
+      v += (170 * (target - a) - 22 * v) * h;
+      a += v * h;
+    }
     if (Math.abs(target - a) < 0.05 && Math.abs(v) < 0.05) { a = target; v = 0; raf = 0; last = 0; paint(); return; }
     paint();
     raf = requestAnimationFrame(step);
@@ -181,6 +188,7 @@ if (fold) {
   let drag = null;
   fold.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
+    touched = true;
     drag = { x: e.clientX, a0: a, moved: false, id: e.pointerId, half: fold.offsetWidth / 2 };
   });
   fold.addEventListener('pointermove', (e) => {
@@ -203,6 +211,7 @@ if (fold) {
   fold.addEventListener('pointerup', end);
   fold.addEventListener('pointercancel', end);
   fold.addEventListener('keydown', (e) => {
+    touched = true;
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(target < 90 ? 180 : 0); }
     if (e.key === 'ArrowRight') { e.preventDefault(); go(target + 30); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(target - 30); }
@@ -214,7 +223,7 @@ if (fold) {
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((x) => x.isIntersecting)) return;
       io.disconnect();
-      setTimeout(() => go(0), 450);
+      setTimeout(() => { if (!touched) go(0); }, 450);
     }, { threshold: 0.6 });
     io.observe(fold);
   } else paint();
@@ -222,6 +231,7 @@ if (fold) {
   // Budget and Entries swap what the open screen shows.
   const buttons = [...document.querySelectorAll('.duo-pick .tab')];
   buttons.forEach((b) => b.addEventListener('click', () => {
+    touched = true;
     if (b.getAttribute('aria-pressed') === 'true') return;
     buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     const src = `assets/duo-${b.dataset.shot}.webp`;
