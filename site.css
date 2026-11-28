@@ -660,14 +660,25 @@ h1, h2, h3 { text-wrap: balance; }
 .fold { width: min(780px, 100%); perspective: 2600px; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; outline-offset: 10px; border-radius: 30px; filter: drop-shadow(0 24px 28px rgba(29, 36, 51, .22)); }
 .fold.dragging { cursor: grabbing; }
 .fold-dev { --a: 0; display: grid; grid-template-columns: 1fr 1fr; transform-style: preserve-3d; transform: translateX(calc(var(--a) / 180 * -25%)); }
-.fold-leaf { position: relative; transform-style: preserve-3d; transform-origin: 100% 50%; transform: rotateY(calc(var(--a) * 1deg)) translateZ(-1px); }
+/* The leaf is a slab, not a card: the open screen on its face, the outer screen on its back one device
+   thickness (--t, set by site.js from the leaf's width) behind it, and the metal side edge joining them.
+   It turns on the hinge at the front face, so shut, the two screens meet inside and the back sits on top. */
+.fold-leaf { position: relative; transform-style: preserve-3d; transform-origin: 100% 50% 0; transform: rotateY(calc(var(--a) * 1deg)); }
 .fold-dev.flat, .fold-dev.flat .fold-leaf { transform: none; }
+/* The body's depth: 12 thin slices of the device's own outline (masked by the open mock-up's left half)
+   stacked between the face and the back, so the metal edge wraps the rounded corners like a solid body.
+   Night Sky's metal: the lip by the screen catches light, the middle of the band is darker. */
+.fold-slab { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.fold-slice { position: absolute; inset: 0; transform: translateZ(calc(var(--t, 12px) * var(--k) / -13)); background: #222B3D; -webkit-mask: var(--shot) 0 0 / 200% 100% no-repeat; mask: var(--shot) 0 0 / 200% 100% no-repeat; }
+.fold-slice:first-child, .fold-slice:last-child { background: #4A5875; }
+.fold-slice:nth-child(2), .fold-slice:nth-child(11) { background: #33405A; }
+.fold-slice:nth-child(6), .fold-slice:nth-child(7) { background: #2E3A52; }
 .fold-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .fold-front, .fold-right { position: relative; aspect-ratio: 800 / 1162; background: var(--shot) no-repeat; background-size: 200% 100%; }
 .fold-front { background-position: 0 0; }
 /* Under the shut leaf the open half would peek past the closed body's edges: it fades in the last few degrees. */
 .fold-right { background-position: 100% 0; opacity: clamp(0, calc((180 - var(--a)) / 16), 1); }
-.fold-back { position: absolute; right: 0; top: 1.162%; width: 101.75%; height: 97.68%; transform: rotateY(180deg); background: url("assets/duo-closed.webp") 0 0 / 100% 100% no-repeat; }
+.fold-back { position: absolute; right: 0; top: 1.162%; width: 101.75%; height: 97.68%; transform: translateZ(calc(var(--t, 12px) * -1)) rotateY(180deg); background: url("assets/duo-closed.webp") 0 0 / 100% 100% no-repeat; }
 /* Light: the leaf darkens as it tips away and brightens as its back comes round; the right half falls
    into its shadow before it shuts. Each shade is masked by its own picture, so only the device darkens. */
 .fold-shade { position: absolute; inset: 0; pointer-events: none; opacity: 0; -webkit-mask: var(--shot) no-repeat; mask: var(--shot) no-repeat; -webkit-mask-size: 200% 100%; mask-size: 200% 100%; }

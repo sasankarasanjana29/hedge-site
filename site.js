@@ -153,6 +153,11 @@ const fold = document.getElementById('fold');
 if (fold) {
   const dev = fold.querySelector('.fold-dev');
   const alt = document.getElementById('duo-shot');
+  const leaf = fold.querySelector('.fold-leaf');
+  // The device's thickness, from the leaf's width: about one twentieth, as the Duo's half is.
+  const depth = () => fold.style.setProperty('--t', `${Math.max(6, leaf.offsetWidth * 0.05).toFixed(1)}px`);
+  depth();
+  window.addEventListener('resize', depth, { passive: true });
   let a = 0, v = 0, target = 0, raf = 0, last = 0;
   // Set once a visitor folds it themselves, so the opening hint never undoes what they did.
   let touched = false;
