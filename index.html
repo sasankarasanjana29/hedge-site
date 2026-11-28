@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="canonical" href="https://sasankarasanjana29.github.io/hedge-site/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Pouch", "operatingSystem": "iOS", "applicationCategory": "FinanceApplication", "description": "A budgeting app for iPhone that shows what's safe to spend today, keeps every part of the month in its own category, and never asks for a bank login.", "url": "https://sasankarasanjana29.github.io/hedge-site/", "image": "https://sasankarasanjana29.github.io/hedge-site/assets/og.png", "inLanguage": ["en", "si", "ta", "hi", "bn", "es", "pt", "fr", "de", "ru", "ja", "zh", "id"], "author": {"@type": "Person", "name": "Sasanka Rasanjana"}}</script>
-<link rel="stylesheet" href="site.css?v=20261128a">
+<link rel="stylesheet" href="site.css?v=20261128b">
 </head>
 <body>
 
@@ -295,9 +295,20 @@
     <h2>Folded, it's your phone.<br><span class="hl">Open, it's two screens.</span></h2>
     <p class="duo-lede">On iPhone Duo, Pouch uses the whole open screen. Your list sits on one side and what you tapped opens on the other, with the fold right between them. Shut it and you're back to the Pouch you know.</p>
     <div class="duo-stage">
-      <figure class="duo-dev duo-closed"><img src="assets/duo-closed.webp" alt="iPhone Duo closed: Today on the outer screen, safe to spend Rs 3,759" width="600" height="873" loading="lazy"></figure>
-      <figure class="duo-dev duo-open"><img id="duo-shot" src="assets/duo-budget.webp" alt="iPhone Duo open: Budget's categories on the left, Rent on the right, paid, with Log into Rent and this month's entry" width="1600" height="1126" loading="lazy"></figure>
+      <!-- One device that folds like the simulator: the left half is a leaf hinged on the middle, its
+           front the open screen's left half, its back the closed outer screen. Drag or tap it (site.js). -->
+      <div class="fold" id="fold" role="button" tabindex="0" aria-pressed="false" aria-label="iPhone Duo, open. Tap to fold it shut, or drag it" style="--shot: url(assets/duo-budget.webp)">
+        <div class="fold-dev">
+          <div class="fold-leaf">
+            <div class="fold-face fold-front"><div class="fold-screen"></div><i class="fold-shade"></i></div>
+            <div class="fold-face fold-back"><img src="assets/duo-closed.webp" alt="" width="600" height="873" loading="lazy" draggable="false"><i class="fold-shade"></i></div>
+          </div>
+          <div class="fold-right"><div class="fold-screen"></div><i class="fold-shade"></i></div>
+        </div>
+      </div>
+      <img id="duo-shot" class="fold-alt" src="assets/duo-budget.webp" alt="iPhone Duo open: Budget's categories on the left, Rent on the right, paid, with Log into Rent and this month's entry" width="1600" height="1126" loading="lazy">
     </div>
+    <p class="duo-hint">Drag it, or tap it, to fold it shut and open it again.</p>
     <div class="duo-pick" role="group" aria-label="Open screen">
       <button class="tab" type="button" aria-pressed="true" data-shot="budget" data-alt="iPhone Duo open: Budget's categories on the left, Rent on the right, paid, with Log into Rent and this month's entry">Budget</button>
       <button class="tab" type="button" aria-pressed="false" data-shot="entries" data-alt="iPhone Duo open: this month's entries on the left, a Rs 120 parking spend on the right with Edit and Delete">Entries</button>
@@ -397,6 +408,6 @@
   <div class="wordmark" aria-hidden="true"><span>P</span><span>o</span><span>u</span><span>c</span><span>h</span></div>
 </footer>
 
-<script src="site.js?v=20261128a" defer></script>
+<script src="site.js?v=20261128b" defer></script>
 </body>
 </html>

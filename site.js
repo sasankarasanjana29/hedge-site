@@ -146,15 +146,88 @@ if (mark) {
   }
 }
 
-// iPhone Duo: Budget and Entries swap the open screen's shot.
-const duoShot = document.getElementById('duo-shot');
-const duoButtons = [...document.querySelectorAll('.duo-pick .tab')];
-duoButtons.forEach((b) => b.addEventListener('click', () => {
-  if (b.getAttribute('aria-pressed') === 'true') return;
-  duoButtons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-  duoShot.src = `assets/duo-${b.dataset.shot}.webp`;
-  duoShot.alt = b.dataset.alt;
-  duoShot.classList.remove('swap');
-  void duoShot.offsetWidth;
-  duoShot.classList.add('swap');
-}));
+// iPhone Duo folds like the simulator's. The angle (0 open, 180 shut) runs on a spring, so a tap
+// swings it with a little weight and a drag follows the finger. The hinge holds any angle, as a real
+// one does; let go near an end and it settles there. It opens once by itself when it scrolls into view.
+const fold = document.getElementById('fold');
+if (fold) {
+  const dev = fold.querySelector('.fold-dev');
+  const alt = document.getElementById('duo-shot');
+  let a = 0, v = 0, target = 0, raf = 0, last = 0;
+  const paint = () => {
+    dev.style.setProperty('--a', a.toFixed(2));
+    // Flat and open, it drops the 3D layer so the screen stays sharp.
+    dev.classList.toggle('flat', a === 0);
+    const shut = target > 90;
+    fold.setAttribute('aria-pressed', String(shut));
+    fold.setAttribute('aria-label', shut ? 'iPhone Duo, folded shut. Tap to open it, or drag it' : 'iPhone Duo, open. Tap to fold it shut, or drag it');
+  };
+  const step = (t) => {
+    const dt = Math.min(0.032, (t - (last || t)) / 1000) || 0.016;
+    last = t;
+    // stiffness 170, damping 22: about 0.84 of critical, so it lands with the faintest bounce
+    v += (170 * (target - a) - 22 * v) * dt;
+    a += v * dt;
+    if (Math.abs(target - a) < 0.05 && Math.abs(v) < 0.05) { a = target; v = 0; raf = 0; last = 0; paint(); return; }
+    paint();
+    raf = requestAnimationFrame(step);
+  };
+  const go = (to) => {
+    target = Math.max(0, Math.min(180, to));
+    if (still) { a = target; v = 0; paint(); return; }
+    if (!raf) raf = requestAnimationFrame(step);
+  };
+
+  let drag = null;
+  fold.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    drag = { x: e.clientX, a0: a, moved: false, id: e.pointerId, half: fold.offsetWidth / 2 };
+  });
+  fold.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) < 6) return;
+    if (!drag.moved) { drag.moved = true; fold.setPointerCapture(e.pointerId); fold.classList.add('dragging'); cancelAnimationFrame(raf); raf = 0; v = 0; }
+    // Dragging right lays the left half over; a half-width drag is a full fold.
+    a = target = Math.max(0, Math.min(180, drag.a0 + (dx / drag.half) * 180));
+    paint();
+  });
+  const end = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const moved = drag.moved;
+    drag = null;
+    fold.classList.remove('dragging');
+    if (!moved) { go(a < 90 ? 180 : 0); return; }
+    if (a < 22) go(0); else if (a > 158) go(180);
+  };
+  fold.addEventListener('pointerup', end);
+  fold.addEventListener('pointercancel', end);
+  fold.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(target < 90 ? 180 : 0); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(target + 30); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(target - 30); }
+  });
+
+  // Shut at first, then it opens as it comes into view: a hint that it moves.
+  if (!still && 'IntersectionObserver' in window) {
+    a = target = 180; paint();
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((x) => x.isIntersecting)) return;
+      io.disconnect();
+      setTimeout(() => go(0), 450);
+    }, { threshold: 0.6 });
+    io.observe(fold);
+  } else paint();
+
+  // Budget and Entries swap what the open screen shows.
+  const buttons = [...document.querySelectorAll('.duo-pick .tab')];
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    if (b.getAttribute('aria-pressed') === 'true') return;
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const src = `assets/duo-${b.dataset.shot}.webp`;
+    fold.style.setProperty('--shot', `url(${src})`);
+    alt.src = src;
+    alt.alt = b.dataset.alt;
+    if (target > 90) go(0);
+  }));
+}
